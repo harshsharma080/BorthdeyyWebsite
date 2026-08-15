@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Jaanvi! 🎉</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        satoshi: ['Satoshi', 'Inter', 'sans-serif'],
+                        mono: [
+                            'ui-monospace',
+                            'SFMono-Regular',
+                            'Menlo',
+                            'Monaco',
+                            'Consolas',
+                            'monospace'
+                        ]
+                    },
+                    colors: {
+                        brand: {
+                            pink: '#ff7eb3',
+                            purple: '#8e44ad',
+                            blue: '#4facfe',
+                            dark: '#0f172a'
+                        }
+                    },
+                    animation: {
+                        aurora: 'aurora 15s ease infinite',
+                        float: 'float 6s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        aurora: {
+                            '0%, 100%': {
+                                backgroundPosition: '0% 50%'
+                            },
+                            '50%': {
+                                backgroundPosition: '100% 50%'
+                            }
+                        },
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #050505;
+            color: #f8fafc;
+            font-family: 'Satoshi', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                -45deg,
+                #0a0a0a,
+                #1a0b2e,
+                #1f103b,
+                #0d1b2a,
+                #2a0845
+            );
+            background-size: 400% 400%;
+            z-index: -20;
+            transition: filter 2s ease;
+        }
+
+        .aurora-glow {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(
+                circle,
+                rgba(255,126,179,0.15) 0%,
+                rgba(0,0,0,0) 70%
+            );
+            top: -20%;
+            left: -10%;
+            z-index: -15;
+            animation: float 10s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .aurora-glow-2 {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(
+                circle,
+                rgba(79,172,254,0.1) 0%,
+                rgba(0,0,0,0) 70%
+            );
+            bottom: -20%;
+            right: -10%;
+            z-index: -15;
+            animation: float 12s ease-in-out infinite alternate-reverse;
+            pointer-events: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .step {
+            display: none;
+            opacity: 0;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -45%);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(
+                135deg,
+                #ff7eb3 0%,
+                #8e44ad 100%
+            );
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gradient::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(255,255,255,0.2) 0%,
+                rgba(255,255,255,0) 100%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(255,126,179,0.4);
+        }
+
+        .btn-gradient:hover::after {
+            opacity: 1;
+        }
+
+        .btn-gradient:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .polaroid-wrapper {
+            perspective: 1000px;
+        }
+
+        .polaroid-card {
+            background: #fff;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        .video-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+            backdrop-filter: blur(10px);
+        }
+
+        .birthday-video {
+            display: block;
+            width: 100%;
+            border-radius: 18px;
+            background: #000;
+            max-height: 450px;
+            object-fit: cover;
+        }
+
+        .emoji-particle {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 50;
+            user-select: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .step::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .step::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .step::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .aurora-bg,
+            .aurora-glow,
+            .aurora-glow-2 {
+                animation: none;
+            }
+
+            .btn-gradient {
+                transition: none;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen relative flex items-center justify-center">
+
+    <!-- ================================================= -->
+    <!-- BACKGROUND MUSIC                                  -->
+    <!-- ================================================= -->
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="music/birthday.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+
+    <!-- ================================================= -->
+    <!-- MUSIC TOGGLE                                      -->
+    <!-- ================================================= -->
+
+    <button
+        id="music-toggle"
+        onclick="toggleMusic()"
+        class="
+            fixed
+            bottom-6
+            right-6
+            z-50
+            w-12
+            h-12
+            rounded-full
+            bg-white/10
+            backdrop-blur-md
+            border
+            border-white/20
+            text-xl
+            hover:bg-white/20
+            transition
+            shadow-lg
+        "
+        aria-label="Toggle background music"
+    >
+        🎵
+    </button>
+
+
+    <!-- Background -->
+
+    <div id="aurora-bg" class="aurora-bg animate-aurora"></div>
+
+    <div class="aurora-glow"></div>
+    <div class="aurora-glow-2"></div>
+
+    <div id="canvas-container"></div>
+
+
+    <!-- Progress Bar -->
+
+    <div
+        class="
+            fixed
+            top-6
+            left-1/2
+            -translate-x-1/2
+            w-48
+            h-1.5
+            bg-white/10
+            rounded-full
+            overflow-hidden
+            z-50
+            backdrop-blur-md
+            border
+            border-white/10
+        "
+    >
+        <div
+            id="progress-bar"
+            class="
+                h-full
+                bg-gradient-to-r
+                from-brand-pink
+                to-brand-purple
+                w-1/5
+                transition-all
+                duration-500
+                ease-out
+            "
+        ></div>
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- MAIN APP                                          -->
+    <!-- ================================================= -->
+
+    <div
+        id="app"
+        class="
+            relative
+            w-full
+            h-[85vh]
+            flex
+            items-center
+            justify-center
+        "
+    >
+
+        <!-- ================================================= -->
+        <!-- STEP 1                                            -->
+        <!-- ================================================= -->
+
+        <div
+            class="
+                step
+                active
+                text-center
+                glass-card
+                p-8
+                md:p-12
+                rounded-3xl
+            "
+            id="step-1"
+        >
+
+            <div class="text-6xl mb-6 animate-float inline-block">
+                🎉
+            </div>
+
+            <h1
+                class="
+                    font-playfair
+                    text-4xl
+                    md:text-5xl
+                    font-bold
+                    mb-4
+                    bg-clip-text
+                    text-transparent
+                    bg-gradient-to-r
+                    from-pink-200
+                    via-purple-200
+                    to-indigo-200
+                "
+            >
+                Hey Jaanvi! 👋
+            </h1>
+
+            <p
+                class="
+                    text-lg
+                    text-gray-300
+                    mb-6
+                    leading-relaxed
+                "
+            >
+                So... I could've just said 'Happy Birthday.'
+                <br>
+                But apparently I decided to build an entire website instead. 😂
+            </p>
+
+            <p
+                class="
+                    text-sm
+                    text-gray-400
+                    mb-8
+                    italic
+                "
+            >
+                Don't worry. This gets progressively more ridiculous.
+            </p>
+
+            <button
+                onclick="startExperience()"
+                class="
+                    btn-gradient
+                    px-8
+                    py-3
+                    rounded-full
+                    text-white
+                    font-semibold
+                    text-lg
+                    tracking-wide
+                "
+            >
+                Okay, Show Me 👀 🎵
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STEP 2                                            -->
+        <!-- ================================================= -->
+
+        <div
+            class="
+                step
+                text-center
+                glass-card
+                p-8
+                md:p-12
+                rounded-3xl
+            "
+            id="step-2"
+        >
+
+            <div class="text-5xl mb-4 inline-block">
+                🥳
+            </div>
+
+            <h2
+                class="
+                    font-playfair
+                    text-3xl
+                    md:text-4xl
+                    font-bold
+                    mb-4
+                    text-white
+                "
+            >
+                HAPPY BIRTHDAY, JAANVI! 🎂
+            </h2>
+
+            <p class="text-gray-300 mb-8">
+                Hope your day is packed with good food,
+                good vibes, unexpected surprises,
+                and absolutely no unnecessary drama.
+            </p>
+
+            <div
+                class="
+                    bg-brand-dark/80
+                    rounded-xl
+                    p-4
+                    text-left
+                    font-mono
+                    text-sm
+                    mb-8
+                    border
+                    border-white/10
+                    shadow-inner
+                "
+            >
+
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+
+                    <span class="text-gray-500 ml-2 text-xs">
+                        system_check.exe
+                    </span>
+                </div>
+
+                <div class="text-green-400 flex items-start gap-2">
+                    <span>➜</span>
+                    <span>Birthday detected: TRUE</span>
+                </div>
+
+                <div class="text-yellow-400 flex items-start gap-2 mt-1">
+                    <span>➜</span>
+                    <span>Cake requirement: CRITICAL</span>
+                </div>
+
+                <div class="text-red-400 flex items-start gap-2 mt-1">
+                    <span>!</span>
+                    <span>Age update: [CLASSIFIED INFORMATION]</span>
+                </div>
+
+                <div class="text-blue-300 flex items-start gap-2 mt-1">
+                    <span>★</span>
+                    <span>Good vibes capacity: 100%</span>
+                </div>
+
+                <div class="text-green-400 flex items-start gap-2 mt-1">
+                    <span>➜</span>
+                    <span>Mission: Have an awesome day</span>
+                </div>
+
+                <div class="text-gray-400 mt-2 animate-pulse">
+                    _
+                </div>
+
+            </div>
+
+            <button
+                onclick="nextStep(3)"
+                class="
+                    btn-gradient
+                    px-8
+                    py-3
+                    rounded-full
+                    text-white
+                    font-semibold
+                    text-lg
+                    tracking-wide
+                "
+            >
+                Continue the Nonsense →
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STEP 3                                            -->
+        <!-- ================================================= -->
+
+        <div
+            class="
+                step
+                text-center
+                glass-card
+                p-6
+                md:p-10
+                rounded-3xl
+                w-[95%]
+                max-w-[800px]
+            "
+            id="step-3"
+        >
+
+            <h2
+                class="
+                    font-playfair
+                    text-3xl
+                    md:text-4xl
+                    font-bold
+                    mb-3
+                    text-white
+                "
+            >
+                Jaanvi's Birthday Checklist
+            </h2>
+
+            <p
+                class="
+                    text-gray-300
+                    mb-8
+                    text-sm
+                    md:text-base
+                "
+            >
+                Since I don't know you well enough yet to write
+                a 47-page biography about you... 😂 here's the official checklist.
+            </p>
+
+            <div
+                class="
+                    grid
+                    grid-cols-1
+                    md:grid-cols-2
+                    gap-4
+                    mb-8
+                    text-left
+                "
+            >
+
+                <div
+                    class="
+                        bg-white/5
+                        border
+                        border-white/10
+                        p-5
+                        rounded-2xl
+                        hover:bg-white/10
+                        transition-colors
+                    "
+                >
+                    <div class="text-3xl mb-2">🍰</div>
+
+                    <h3 class="font-bold text-white mb-1">
+                        Eat Something Amazing
+                    </h3>
+
+                    <p class="text-gray-400 text-sm">
+                        Birthday calories don't count.
+                        This is scientifically proven. Probably.
+                    </p>
+                </div>
+
+                <div
+                    class="
+                        bg-white/5
+                        border
+                        border-white/10
+                        p-5
+                        rounded-2xl
+                        hover:bg-white/10
+                        transition-colors
+                    "
+                >
+                    <div class="text-3xl mb-2">🎁</div>
+
+                    <h3 class="font-bold text-white mb-1">
+                        Get Spoiled
+                    </h3>
+
+                    <p class="text-gray-400 text-sm">
+                        Accept gifts. Accept compliments.
+                        Pretend you're not secretly enjoying it.
+                    </p>
+                </div>
+
+                <div
+                    class="
+                        bg-white/5
+                        border
+                        border-white/10
+                        p-5
+                        rounded-2xl
+                        hover:bg-white/10
+                        transition-colors
+                    "
+                >
+                    <div class="text-3xl mb-2">😂</div>
+
+                    <h3 class="font-bold text-white mb-1">
+                        Laugh A Lot
+                    </h3>
+
+                    <p class="text-gray-400 text-sm">
+                        Preferably at something actually funny.
+                        Not at someone's suffering.
+                    </p>
+                </div>
+
+                <div
+                    class="
+                        bg-white/5
+                        border
+                        border-white/10
+                        p-5
+                        rounded-2xl
+                        hover:bg-white/10
+                        transition-colors
+                    "
+                >
+                    <div class="text-3xl mb-2">✨</div>
+
+                    <h3 class="font-bold text-white mb-1">
+                        Make It Count
+                    </h3>
+
+                    <p class="text-gray-400 text-sm">
+                        Take pictures, enjoy the little things,
+                        celebrate properly, and have an unnecessarily good day.
+                    </p>
+                </div>
+
+            </div>
+
+            <button
+                onclick="nextStep(4)"
+                class="
+                    btn-gradient
+                    px-8
+                    py-3
+                    rounded-full
+                    text-white
+                    font-semibold
+                    text-lg
+                    tracking-wide
+                "
+            >
+                There's More 😌
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STEP 4                                            -->
+        <!-- ================================================= -->
+
+        <div
+            class="
+                step
+                text-center
+                glass-card
+                p-6
+                md:p-10
+                rounded-3xl
+                w-[95%]
+                max-w-[800px]
+            "
+            id="step-4"
+        >
+
+            <h2
+                class="
+                    font-playfair
+                    text-3xl
+                    md:text-4xl
+                    font-bold
+                    mb-2
+                    text-white
+                "
+            >
+                Plot Twist...
+            </h2>
+
+            <p
+                class="
+                    text-xl
+                    text-brand-pink
+                    font-medium
+                    mb-8
+                "
+            >
+                We literally met yesterday. 😂
+            </p>
+
+
+            <!-- PHOTO -->
+
+            <div class="polaroid-wrapper flex justify-center mb-8">
+
+                <div
+                    class="
+                        polaroid-card
+                        rotate-3
+                        rounded-sm
+                    "
+                    id="polaroid"
+                >
+
+                    <div
+                        class="
+                            w-56
+                            h-56
+                            md:w-64
+                            md:h-64
+                            overflow-hidden
+                            bg-gray-200
+                            relative
+                        "
+                    >
+
+                        <img
+                            src="images/jaanvi.jpg"
+                            alt="Jaanvi Birthday Memory"
+                            class="
+                                object-cover
+                                w-full
+                                h-full
+                            "
+                            onerror="
+                                this.style.display='none';
+                                document.getElementById('img-fallback').style.display='flex';
+                            "
+                        >
+
+                        <div
+                            id="img-fallback"
+                            class="
+                                hidden
+                                absolute
+                                inset-0
+                                bg-gray-100
+                                flex-col
+                                items-center
+                                justify-center
+                                text-center
+                                p-4
+                            "
+                        >
+                            <span class="text-3xl mb-2">
+                                📸
+                            </span>
+
+                            <span
+                                class="
+                                    text-xs
+                                    text-gray-600
+                                    font-semibold
+                                    uppercase
+                                    tracking-wider
+                                "
+                            >
+                                Add your photo
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="
+                            mt-4
+                            text-gray-800
+                            font-medium
+                            font-playfair
+                            text-sm
+                            md:text-base
+                        "
+                    >
+                        Day 1 → Birthday Memory 📸
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- VIDEO -->
+
+            <div
+                class="
+                    video-card
+                    rounded-3xl
+                    p-4
+                    mb-8
+                    text-left
+                "
+            >
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <div
+                        class="
+                            w-10
+                            h-10
+                            rounded-full
+                            bg-gradient-to-br
+                            from-brand-pink
+                            to-brand-purple
+                            flex
+                            items-center
+                            justify-center
+                            text-xl
+                        "
+                    >
+                        🎥
+                    </div>
+
+                    <div>
+                        <h3 class="text-white font-semibold">
+                            A Little Birthday Memory
+                        </h3>
+
+                        <p class="text-gray-400 text-xs">
+                            Press play 👀
+                        </p>
+                    </div>
+
+                </div>
+
+                <video
+                    id="birthday-video"
+                    class="birthday-video"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    poster="images/jaanvi.jpg"
+                >
+                    <source
+                        src="videos/birthday.mp4"
+                        type="video/mp4"
+                    >
+
+                    Your browser does not support HTML5 video.
+                </video>
+
+                <p
+                    class="
+                        text-gray-400
+                        text-xs
+                        mt-3
+                        text-center
+                    "
+                >
+                    🎬 A little memory for the birthday girl ✨
+                </p>
+
+            </div>
+
+            <p
+                class="
+                    text-gray-300
+                    text-sm
+                    md:text-base
+                    mb-3
+                    max-w-md
+                    mx-auto
+                "
+            >
+                So obviously I don't have years of stories
+                or embarrassing childhood photos to expose.
+            </p>
+
+            <p
+                class="
+                    text-white
+                    font-medium
+                    mb-8
+                "
+            >
+                Give it time though. 😂
+            </p>
+
+            <button
+                onclick="nextStep(5)"
+                class="
+                    btn-gradient
+                    px-8
+                    py-3
+                    rounded-full
+                    text-white
+                    font-semibold
+                    text-lg
+                    tracking-wide
+                "
+            >
+                One Last Thing... 👀
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- STEP 5                                            -->
+        <!-- ================================================= -->
+
+        <div
+            class="
+                step
+                text-center
+                glass-card
+                p-8
+                md:p-12
+                rounded-3xl
+            "
+            id="step-5"
+        >
+
+            <div class="text-5xl mb-4 inline-block">
+                🎂
+            </div>
+
+            <h2
+                class="
+                    font-playfair
+                    text-3xl
+                    md:text-4xl
+                    font-bold
+                    mb-6
+                    text-white
+                "
+            >
+                One Last Thing
+            </h2>
+
+            <div id="final-text-content">
+
+                <p
+                    class="
+                        text-gray-200
+                        mb-5
+                        leading-relaxed
+                        text-lg
+                    "
+                >
+                    Jaanvi, I hope this new year of your life
+                    brings you lots of happiness, success, good people,
+                    fun experiences, and plenty of reasons to smile.
+                </p>
+
+                <p
+                    class="
+                        text-gray-300
+                        mb-10
+                        leading-relaxed
+                    "
+                >
+                    And since we just met... here's to hopefully
+                    becoming good friends and collecting some
+                    genuinely funny stories along the way. 😄
+                </p>
+
+                <button
+                    id="celebrate-btn"
+                    onclick="triggerFinale()"
+                    class="
+                        btn-gradient
+                        px-10
+                        py-4
+                        rounded-full
+                        text-white
+                        font-bold
+                        text-xl
+                        tracking-wide
+                        shadow-lg
+                    "
+                >
+                    Celebrate! 🎊
+                </button>
+
+            </div>
+
+
+            <!-- Final Message -->
+
+            <div
+                id="final-message"
+                class="hidden mt-4"
+            >
+
+                <h1
+                    class="
+                        font-playfair
+                        text-4xl
+                        md:text-5xl
+                        font-bold
+                        mb-4
+                        bg-clip-text
+                        text-transparent
+                        bg-gradient-to-r
+                        from-pink-300
+                        via-purple-300
+                        to-brand-blue
+                    "
+                >
+                    HAPPY BIRTHDAY, JAANVI! 🎉🥳
+                </h1>
+
+                <p
+                    class="
+                        text-xl
+                        text-white
+                        font-medium
+                        mt-4
+                    "
+                >
+                    Have an absolutely awesome year! ✨
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- JAVASCRIPT                                        -->
+    <!-- ================================================= -->
+
+    <script>
+
+        // ============================================
+        // STATE
+        // ============================================
+
+        let currentStep = 1;
+        const totalSteps = 5;
+        let isFinale = false;
+
+
+        // ============================================
+        // BACKGROUND MUSIC
+        // ============================================
+
+        const bgMusic = document.getElementById('bg-music');
+
+        // Set music volume to 35%
+        bgMusic.volume = 0.35;
+
+
+        // Start the experience + music
+        function startExperience() {
+
+            bgMusic.play().catch(error => {
+                console.log('Music could not start:', error);
+            });
+
+            nextStep(2);
+        }
+
+
+        // Music toggle
+        function toggleMusic() {
+
+            const musicButton =
+                document.getElementById('music-toggle');
+
+            if (bgMusic.paused) {
+
+                bgMusic.play().then(() => {
+                    musicButton.textContent = '🎵';
+                }).catch(error => {
+                    console.log('Music could not start:', error);
+                });
+
+            } else {
+
+                bgMusic.pause();
+                musicButton.textContent = '🔇';
+
+            }
+        }
+
+
+        // ============================================
+        // GSAP INITIAL ANIMATION
+        // ============================================
+
+        gsap.set('.step', {
+            autoAlpha: 0,
+            scale: 0.95,
+            y: 30
+        });
+
+        gsap.to('#step-1', {
+            duration: 0.8,
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            ease: 'back.out(1.5)'
+        });
+
+
+        // ============================================
+        // PROGRESS BAR
+        // ============================================
+
+        function updateProgressBar(step) {
+
+            const percentage =
+                (step / totalSteps) * 100;
+
+            document.getElementById(
+                'progress-bar'
+            ).style.width = `${percentage}%`;
+        }
+
+
+        // ============================================
+        // STEP NAVIGATION
+        // ============================================
+
+        function nextStep(step) {
+
+            if (step > totalSteps) {
+                return;
+            }
+
+            const currentEl =
+                document.getElementById(
+                    `step-${currentStep}`
+                );
+
+            const nextEl =
+                document.getElementById(
+                    `step-${step}`
+                );
+
+            const tl = gsap.timeline();
+
+
+            // Animate current step OUT
+
+            tl.to(currentEl, {
+
+                duration: 0.4,
+
+                autoAlpha: 0,
+
+                scale: 0.95,
+
+                y: -30,
+
+                ease: 'power2.in',
+
+                onComplete: () => {
+
+                    currentEl.classList.remove('active');
+
+                    nextEl.classList.add('active');
+                }
+
+            });
+
+
+            // Animate next step IN
+
+            tl.fromTo(
+                nextEl,
+                {
+                    autoAlpha: 0,
+                    scale: 0.95,
+                    y: 30
+                },
+                {
+                    duration: 0.6,
+                    autoAlpha: 1,
+                    scale: 1,
+                    y: 0,
+                    ease: 'back.out(1.2)'
+                }
+            );
+
+
+            // Terminal animation
+
+            if (step === 2) {
+
+                tl.fromTo(
+                    '#step-2 .font-mono > div',
+                    {
+                        opacity: 0,
+                        x: -10
+                    },
+                    {
+                        opacity: 1,
+                        x: 0,
+                        stagger: 0.15,
+                        duration: 0.4
+                    },
+                    '-=0.2'
+                );
+            }
+
+
+            // Checklist animation
+
+            if (step === 3) {
+
+                tl.fromTo(
+                    '#step-3 .grid > div',
+                    {
+                        opacity: 0,
+                        y: 20
+                    },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        stagger: 0.1,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    },
+                    '-=0.3'
+                );
+            }
+
+
+            // Photo + video animation
+
+            if (step === 4) {
+
+                tl.fromTo(
+                    '#polaroid',
+                    {
+                        opacity: 0,
+                        scale: 0.7,
+                        rotation: -10
+                    },
+                    {
+                        opacity: 1,
+                        scale: 1,
+                        rotation: 3,
+                        duration: 0.8,
+                        ease: 'back.out(1.5)'
+                    },
+                    '-=0.3'
+                );
+
+                tl.fromTo(
+                    '.video-card',
+                    {
+                        opacity: 0,
+                        y: 30
+                    },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.6,
+                        ease: 'power2.out'
+                    },
+                    '-=0.4'
+                );
+            }
+
+
+            currentStep = step;
+
+            updateProgressBar(currentStep);
+        }
+
+
+        // ============================================
+        // POLAROID 3D EFFECT
+        // ============================================
+
+        const polaroid =
+            document.getElementById('polaroid');
+
+        const polaroidWrapper =
+            document.querySelector('.polaroid-wrapper');
+
+
+        polaroidWrapper.addEventListener(
+            'mousemove',
+            (e) => {
+
+                if (
+                    window.matchMedia(
+                        '(prefers-reduced-motion: reduce)'
+                    ).matches
+                ) {
+                    return;
+                }
+
+                const rect =
+                    polaroidWrapper.getBoundingClientRect();
+
+                const x =
+                    e.clientX - rect.left;
+
+                const y =
+                    e.clientY - rect.top;
+
+                const centerX =
+                    rect.width / 2;
+
+                const centerY =
+                    rect.height / 2;
+
+                const rotateX =
+                    ((y - centerY) / centerY) * -15;
+
+                const rotateY =
+                    ((x - centerX) / centerX) * 15;
+
+                gsap.to(
+                    polaroid,
+                    {
+                        duration: 0.3,
+                        rotateX: rotateX,
+                        rotateY: rotateY,
+                        transformPerspective: 1000,
+                        ease: 'power1.out'
+                    }
+                );
+
+            }
+        );
+
+
+        polaroidWrapper.addEventListener(
+            'mouseleave',
+            () => {
+
+                gsap.to(
+                    polaroid,
+                    {
+                        duration: 0.5,
+                        rotateX: 0,
+                        rotateY: 0,
+                        rotateZ: 3,
+                        ease: 'elastic.out(1, 0.5)'
+                    }
+                );
+
+            }
+        );
+
+
+        // ============================================
+        // FINALE
+        // ============================================
+
+        function triggerFinale() {
+
+            const btn =
+                document.getElementById(
+                    'celebrate-btn'
+                );
+
+            btn.disabled = true;
+
+
+            const tl =
+                gsap.timeline();
+
+
+            // Hide original message
+
+            tl.to(
+                '#final-text-content',
+                {
+
+                    duration: 0.5,
+
+                    opacity: 0,
+
+                    y: -20,
+
+                    scale: 0.9,
+
+                    ease: 'power2.in',
+
+                    onComplete: () => {
+
+                        document.getElementById(
+                            'final-text-content'
+                        ).style.display = 'none';
+
+
+                        document.getElementById(
+                            'final-message'
+                        ).style.display = 'block';
+
+                    }
+
+                }
+            );
+
+
+            // Reveal final message
+
+            tl.fromTo(
+                '#final-message',
+
+                {
+                    opacity: 0,
+                    y: 30,
+                    scale: 0.8
+                },
+
+                {
+                    duration: 0.8,
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    ease: 'back.out(1.5)'
+                }
+            );
+
+
+            // Enable Three.js finale
+
+            isFinale = true;
+
+
+            // Brighten background
+
+            document.getElementById(
+                'aurora-bg'
+            ).style.filter =
+                'brightness(1.3) saturate(1.2)';
+
+
+            // Confetti
+
+            fireConfetti();
+
+
+            // Emoji shower
+
+            createEmojiShower();
+        }
+
+
+        // ============================================
+        // CONFETTI
+        // ============================================
+
+        function fireConfetti() {
+
+            const duration = 5 * 1000;
+
+            const animationEnd =
+                Date.now() + duration;
+
+            const defaults = {
+                startVelocity: 30,
+                spread: 360,
+                ticks: 60,
+                zIndex: 100
+            };
+
+
+            function randomInRange(min, max) {
+
+                return Math.random() *
+                    (max - min) +
+                    min;
+            }
+
+
+            const interval =
+                setInterval(
+                    function () {
+
+                        const timeLeft =
+                            animationEnd -
+                            Date.now();
+
+
+                        if (timeLeft <= 0) {
+
+                            clearInterval(interval);
+
+                            return;
+                        }
+
+
+                        const particleCount =
+                            50 *
+                            (timeLeft / duration);
+
+
+                        // Left
+
+                        confetti(
+                            Object.assign(
+                                {},
+                                defaults,
+                                {
+                                    particleCount,
+
+                                    origin: {
+                                        x: randomInRange(
+                                            0.1,
+                                            0.3
+                                        ),
+
+                                        y:
+                                            Math.random() -
+                                            0.2
+                                    },
+
+                                    colors: [
+                                        '#ff7eb3',
+                                        '#8e44ad',
+                                        '#4facfe',
+                                        '#ffd700',
+                                        '#ffffff'
+                                    ]
+                                }
+                            )
+                        );
+
+
+                        // Right
+
+                        confetti(
+                            Object.assign(
+                                {},
+                                defaults,
+                                {
+                                    particleCount,
+
+                                    origin: {
+                                        x: randomInRange(
+                                            0.7,
+                                            0.9
+                                        ),
+
+                                        y:
+                                            Math.random() -
+                                            0.2
+                                    },
+
+                                    colors: [
+                                        '#ff7eb3',
+                                        '#8e44ad',
+                                        '#4facfe',
+                                        '#ffd700',
+                                        '#ffffff'
+                                    ]
+                                }
+                            )
+                        );
+
+                    },
+                    250
+                );
+        }
+
+
+        // ============================================
+        // EMOJI SHOWER
+        // ============================================
+
+        function createEmojiShower() {
+
+            const emojis = [
+                '🎉',
+                '🥳',
+                '🎂',
+                '✨',
+                '🌟',
+                '💫',
+                '🎈',
+                '🍰',
+                '🎁'
+            ];
+
+            const showerDuration = 5000;
+
+            const end =
+                Date.now() +
+                showerDuration;
+
+
+            const emojiInterval =
+                setInterval(
+                    () => {
+
+                        if (Date.now() > end) {
+
+                            clearInterval(
+                                emojiInterval
+                            );
+
+                            return;
+                        }
+
+
+                        const el =
+                            document.createElement(
+                                'div'
+                            );
+
+
+                        el.classList.add(
+                            'emoji-particle'
+                        );
+
+
+                        el.innerText =
+                            emojis[
+                                Math.floor(
+                                    Math.random() *
+                                    emojis.length
+                                )
+                            ];
+
+
+                        const startX =
+                            Math.random() * 100;
+
+
+                        const duration =
+                            Math.random() * 3 + 2;
+
+
+                        const delay =
+                            Math.random() * 0.5;
+
+
+                        const size =
+                            Math.random() * 1.5 + 1;
+
+
+                        el.style.left =
+                            `${startX}vw`;
+
+
+                        el.style.fontSize =
+                            `${size}rem`;
+
+
+                        el.style.animationDuration =
+                            `${duration}s`;
+
+
+                        el.style.animationDelay =
+                            `${delay}s`;
+
+
+                        document.body.appendChild(el);
+
+
+                        setTimeout(
+                            () => {
+                                el.remove();
+                            },
+                            (duration + delay) * 1000
+                        );
+
+                    },
+                    100
+                );
+        }
+
+
+        // ============================================
+        // THREE.JS BACKGROUND
+        // ============================================
+
+        function initThreeJS() {
+
+            const container =
+                document.getElementById(
+                    'canvas-container'
+                );
+
+
+            const scene =
+                new THREE.Scene();
+
+
+            const camera =
+                new THREE.PerspectiveCamera(
+                    75,
+                    window.innerWidth /
+                    window.innerHeight,
+                    0.1,
+                    1000
+                );
+
+
+            camera.position.z = 30;
+
+
+            const renderer =
+                new THREE.WebGLRenderer({
+                    alpha: true,
+                    antialias: true
+                });
+
+
+            renderer.setSize(
+                window.innerWidth,
+                window.innerHeight
+            );
+
+
+            renderer.setPixelRatio(
+                Math.min(
+                    window.devicePixelRatio,
+                    2
+                )
+            );
+
+
+            container.appendChild(
+                renderer.domElement
+            );
+
+
+            // Lighting
+
+            const ambientLight =
+                new THREE.AmbientLight(
+                    0xffffff,
+                    0.6
+                );
+
+            scene.add(ambientLight);
+
+
+            const dirLight =
+                new THREE.DirectionalLight(
+                    0xffffff,
+                    0.8
+                );
+
+            dirLight.position.set(
+                10,
+                20,
+                10
+            );
+
+            scene.add(dirLight);
+
+
+            const dirLight2 =
+                new THREE.DirectionalLight(
+                    0xff7eb3,
+                    0.5
+                );
+
+            dirLight2.position.set(
+                -10,
+                -20,
+                -10
+            );
+
+            scene.add(dirLight2);
+
+
+            // Objects
+
+            const objects = [];
+
+            const objectCount =
+                window.innerWidth < 768
+                    ? 15
+                    : 25;
+
+
+            const geometries = [
+
+                new THREE.BoxGeometry(
+                    1.5,
+                    1.5,
+                    1.5
+                ),
+
+                new THREE.OctahedronGeometry(
+                    1.2
+                ),
+
+                new THREE.DodecahedronGeometry(
+                    1.4
+                ),
+
+                new THREE.TetrahedronGeometry(
+                    1.2
+                )
+
+            ];
+
+
+            const colors = [
+                0xff7eb3,
+                0x8e44ad,
+                0x4facfe,
+                0xffd700,
+                0xffffff
+            ];
+
+
+            for (
+                let i = 0;
+                i < objectCount;
+                i++
+            ) {
+
+                const geom =
+                    geometries[
+                        Math.floor(
+                            Math.random() *
+                            geometries.length
+                        )
+                    ];
+
+
+                const mat =
+                    new THREE.MeshPhysicalMaterial({
+
+                        color:
+                            colors[
+                                Math.floor(
+                                    Math.random() *
+                                    colors.length
+                                )
+                            ],
+
+                        metalness: 0.1,
+
+                        roughness: 0.4,
+
+                        transparent: true,
+
+                        opacity: 0.6,
+
+                        transmission: 0.2
+
+                    });
+
+
+                const mesh =
+                    new THREE.Mesh(
+                        geom,
+                        mat
+                    );
+
+
+                // Random position
+
+                mesh.position.x =
+                    (Math.random() - 0.5) *
+                    60;
+
+                mesh.position.y =
+                    (Math.random() - 0.5) *
+                    40;
+
+                mesh.position.z =
+                    (Math.random() - 0.5) *
+                    20 - 10;
+
+
+                // Random rotation
+
+                mesh.rotation.x =
+                    Math.random() *
+                    Math.PI;
+
+                mesh.rotation.y =
+                    Math.random() *
+                    Math.PI;
+
+
+                // Animation data
+
+                mesh.userData = {
+
+                    floatSpeed:
+                        Math.random() *
+                        0.02 +
+                        0.01,
+
+                    rotSpeedX:
+                        Math.random() *
+                        0.02 -
+                        0.01,
+
+                    rotSpeedY:
+                        Math.random() *
+                        0.02 -
+                        0.01,
+
+                    startY:
+                        mesh.position.y,
+
+                    offset:
+                        Math.random() *
+                        Math.PI *
+                        2,
+
+                    velocity:
+                        new THREE.Vector3(
+
+                            (Math.random() -
+                                0.5) *
+                                0.5,
+
+                            (Math.random() -
+                                0.5) *
+                                0.5 +
+                                0.2,
+
+                            (Math.random() -
+                                0.5) *
+                                0.5
+
+                        )
+                };
+
+
+                scene.add(mesh);
+
+                objects.push(mesh);
+            }
+
+
+            const clock =
+                new THREE.Clock();
+
+
+            // Animation loop
+
+            function animate() {
+
+                requestAnimationFrame(
+                    animate
+                );
+
+
+                const time =
+                    clock.getElapsedTime();
+
+
+                const reducedMotion =
+                    window.matchMedia(
+                        '(prefers-reduced-motion: reduce)'
+                    ).matches;
+
+
+                if (
+                    reducedMotion &&
+                    !isFinale
+                ) {
+
+                    renderer.render(
+                        scene,
+                        camera
+                    );
+
+                    return;
+                }
+
+
+                objects.forEach(
+                    obj => {
+
+                        if (!isFinale) {
+
+                            obj.position.y =
+                                obj.userData.startY +
+                                Math.sin(
+                                    time * 2 +
+                                    obj.userData.offset
+                                ) * 2;
+
+
+                            obj.rotation.x +=
+                                obj.userData.rotSpeedX;
+
+
+                            obj.rotation.y +=
+                                obj.userData.rotSpeedY;
+
+                        } else {
+
+                            obj.position.add(
+                                obj.userData.velocity
+                            );
+
+
+                            obj.rotation.x +=
+                                obj.userData.rotSpeedX * 5;
+
+
+                            obj.rotation.y +=
+                                obj.userData.rotSpeedY * 5;
+
+
+                            if (
+                                obj.material.opacity > 0
+                            ) {
+
+                                obj.material.opacity -=
+                                    0.01;
+                            }
+                        }
+
+                    }
+                );
+
+
+                renderer.render(
+                    scene,
+                    camera
+                );
+            }
+
+
+            animate();
+
+
+            // Resize
+
+            window.addEventListener(
+                'resize',
+                () => {
+
+                    camera.aspect =
+                        window.innerWidth /
+                        window.innerHeight;
+
+
+                    camera.updateProjectionMatrix();
+
+
+                    renderer.setSize(
+                        window.innerWidth,
+                        window.innerHeight
+                    );
+
+                }
+            );
+        }
+
+
+        // ============================================
+        // INITIALIZE THREE.JS
+        // ============================================
+
+        window.addEventListener(
+            'load',
+            initThreeJS
+        );
+
+    </script>
+
+</body>
+</html>
